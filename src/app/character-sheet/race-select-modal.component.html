@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button *ngIf="activeRace" (click)="back()">
+        <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ activeRace ? activeRace.value : 'Choose Race' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Main race list -->
+  <ion-list *ngIf="!activeRace" lines="full">
+    <ion-item
+      *ngFor="let race of races"
+      button
+      detail="false"
+      (click)="selectRace(race)">
+      <ion-label>
+        <h2>{{ race.value }}</h2>
+        <p>{{ race.hint }}</p>
+        <ng-container *ngIf="difficulty(race.value) as d">
+          <div class="difficulty-row diff-{{ d.rating }}">
+            <span class="diff-dots">{{ difficultyDots(d.rating) }}</span>
+            <span class="diff-label">{{ d.label }}</span>
+            <span class="diff-reason">· {{ d.reason }}</span>
+          </div>
+        </ng-container>
+      </ion-label>
+      <ion-icon
+        *ngIf="race.subraces?.length"
+        name="chevron-forward"
+        slot="end"
+        color="medium">
+      </ion-icon>
+      <ion-icon
+        *ngIf="!race.subraces?.length && currentRace === race.value"
+        name="checkmark"
+        slot="end"
+        color="primary">
+      </ion-icon>
+      <ion-button fill="clear" slot="end" (click)="viewDetail(race.value, $event)">
+        <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <!-- Subrace list -->
+  <ion-list *ngIf="activeRace" lines="full">
+    <ion-item
+      *ngFor="let sub of activeRace.subraces"
+      button
+      detail="false"
+      (click)="selectSubrace(sub)">
+      <ion-label>
+        <h2>{{ qualifierOf(sub.value) }}</h2>
+        <p>{{ sub.hint }}</p>
+        <ng-container *ngIf="difficulty(sub.value) as d">
+          <div class="difficulty-row diff-{{ d.rating }}">
+            <span class="diff-dots">{{ difficultyDots(d.rating) }}</span>
+            <span class="diff-label">{{ d.label }}</span>
+            <span class="diff-reason">· {{ d.reason }}</span>
+          </div>
+        </ng-container>
+      </ion-label>
+      <ion-icon
+        *ngIf="currentRace === sub.value"
+        name="checkmark"
+        slot="end"
+        color="primary">
+      </ion-icon>
+      <ion-button fill="clear" slot="end" (click)="viewDetail(activeRace.value, $event)">
+        <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+</ion-content>

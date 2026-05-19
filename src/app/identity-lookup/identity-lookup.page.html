@@ -1,0 +1,163 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button *ngIf="selectedItem" (click)="back()">
+        <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button *ngIf="!selectedItem && returnToModal" (click)="backToModal()">
+        <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ selectedItem ? selectedItem.name : 'Identities' }}</ion-title>
+  </ion-toolbar>
+  <ion-toolbar *ngIf="!selectedItem">
+    <ion-segment [value]="segment" (ionChange)="onSegmentChange($event)">
+      <ion-segment-button value="races">
+        <ion-label>Races</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="classes">
+        <ion-label>Classes</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="backgrounds">
+        <ion-label>Backgrounds</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="loading" class="spinner-wrap">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <!-- List -->
+  <ion-list *ngIf="!selectedItem && !loading">
+    <ion-item *ngFor="let item of currentList" button detail (click)="selectItem(item)">
+      <ion-label>{{ item.name }}</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Race Detail -->
+  <div *ngIf="selectedItem && segment === 'races' && !loading" class="ion-padding">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ selectedItem.name }}</ion-card-title>
+        <ion-card-subtitle>{{ selectedItem.size }} · Speed {{ selectedItem.speed }} ft.</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p><strong>Ability Bonuses:</strong> {{ abilityBonuses(selectedItem) }}</p>
+        <p><strong>Languages:</strong> {{ languages(selectedItem) }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedItem.age">
+      <ion-card-header><ion-card-subtitle>Age</ion-card-subtitle></ion-card-header>
+      <ion-card-content>{{ selectedItem.age }}</ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedItem.alignment">
+      <ion-card-header><ion-card-subtitle>Alignment</ion-card-subtitle></ion-card-header>
+      <ion-card-content>{{ selectedItem.alignment }}</ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="traits(selectedItem).length">
+      <ion-card-header><ion-card-subtitle>Racial Traits</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ion-chip *ngFor="let trait of traits(selectedItem)" color="primary" outline>{{ trait }}</ion-chip>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedItem.subraces?.length">
+      <ion-card-header><ion-card-subtitle>Subraces</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ion-chip *ngFor="let sub of selectedItem.subraces" color="secondary" outline>{{ sub.name }}</ion-chip>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Class Detail -->
+  <div *ngIf="selectedItem && segment === 'classes' && !loading" class="ion-padding">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ selectedItem.name }}</ion-card-title>
+        <ion-card-subtitle>Hit Die: d{{ selectedItem.hit_die }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p><strong>Saving Throws:</strong> {{ savingThrows(selectedItem) }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="proficiencies(selectedItem).length">
+      <ion-card-header><ion-card-subtitle>Proficiencies</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ion-chip *ngFor="let prof of proficiencies(selectedItem)" color="tertiary" outline>{{ prof }}</ion-chip>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedItem.proficiency_choices?.length">
+      <ion-card-header><ion-card-subtitle>Skill Choices</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <p *ngFor="let choice of selectedItem.proficiency_choices">{{ choice.desc }}</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- Background Detail -->
+  <div *ngIf="selectedItem && segment === 'backgrounds' && !loading" class="ion-padding">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ selectedItem.name }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p *ngIf="bgProficiencies(selectedItem).length">
+          <strong>Skill Proficiencies:</strong> {{ bgProficiencies(selectedItem).join(', ') }}
+        </p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedItem.feature">
+      <ion-card-header>
+        <ion-card-subtitle>Feature: {{ selectedItem.feature.name }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p *ngFor="let para of selectedItem.feature.desc">{{ para }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="bgOptions(selectedItem.personality_traits).length">
+      <ion-card-header><ion-card-subtitle>Personality Traits</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ul>
+          <li *ngFor="let t of bgOptions(selectedItem.personality_traits)">{{ t }}</li>
+        </ul>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="bgOptions(selectedItem.ideals).length">
+      <ion-card-header><ion-card-subtitle>Ideals</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ul>
+          <li *ngFor="let t of bgOptions(selectedItem.ideals)">{{ t }}</li>
+        </ul>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="bgOptions(selectedItem.bonds).length">
+      <ion-card-header><ion-card-subtitle>Bonds</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ul>
+          <li *ngFor="let t of bgOptions(selectedItem.bonds)">{{ t }}</li>
+        </ul>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="bgOptions(selectedItem.flaws).length">
+      <ion-card-header><ion-card-subtitle>Flaws</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <ul>
+          <li *ngFor="let t of bgOptions(selectedItem.flaws)">{{ t }}</li>
+        </ul>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

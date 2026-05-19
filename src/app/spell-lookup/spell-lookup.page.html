@@ -1,0 +1,92 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start" *ngIf="selectedSpell">
+      <ion-button (click)="back()">
+        <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ selectedSpell ? selectedSpell.name : 'Spell Lookup' }}</ion-title>
+  </ion-toolbar>
+
+  <ng-container *ngIf="!selectedSpell">
+    <ion-toolbar>
+      <ion-searchbar
+        [(ngModel)]="searchTerm"
+        (ionInput)="onSearchInput()"
+        [debounce]="400"
+        placeholder="Search spells...">
+      </ion-searchbar>
+    </ion-toolbar>
+    <ion-toolbar>
+      <div class="level-filter">
+        <ion-chip
+          *ngFor="let lvl of levels"
+          [color]="selectedLevel === lvl ? 'primary' : 'medium'"
+          [outline]="selectedLevel !== lvl"
+          (click)="setLevel(lvl)">
+          {{ levelLabel(lvl) }}
+        </ion-chip>
+      </div>
+    </ion-toolbar>
+  </ng-container>
+</ion-header>
+
+<ion-content>
+  <div *ngIf="loading" class="spinner-wrap">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && !searched" class="empty-state ion-text-center ion-padding">
+    <ion-icon name="flash-outline" color="medium"></ion-icon>
+    <p>Search by name or select a level to find spells.</p>
+  </div>
+
+  <div *ngIf="!loading && searched && spells.length === 0" class="empty-state ion-text-center ion-padding">
+    <p>No spells found.</p>
+  </div>
+
+  <!-- Spell List -->
+  <ion-list *ngIf="!selectedSpell && !loading && spells.length">
+    <ion-item *ngFor="let spell of spells" button detail (click)="selectSpell(spell)">
+      <ion-label>{{ spell.name }}</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Spell Detail -->
+  <div *ngIf="selectedSpell && !loading" class="ion-padding">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ selectedSpell.name }}</ion-card-title>
+        <ion-card-subtitle>
+          {{ selectedSpell.level === 0 ? 'Cantrip' : 'Level ' + selectedSpell.level }}
+          · {{ selectedSpell.school?.name }}
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p><strong>Casting Time:</strong> {{ selectedSpell.casting_time }}</p>
+        <p><strong>Range:</strong> {{ selectedSpell.range }}</p>
+        <p><strong>Duration:</strong> {{ selectedSpell.duration }}</p>
+        <p><strong>Components:</strong> {{ components(selectedSpell) }}</p>
+        <p><strong>Classes:</strong> {{ classes(selectedSpell) }}</p>
+        <div class="badges">
+          <ion-badge *ngIf="selectedSpell.concentration" color="warning">Concentration</ion-badge>
+          <ion-badge *ngIf="selectedSpell.ritual" color="secondary">Ritual</ion-badge>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header><ion-card-subtitle>Description</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <p *ngFor="let para of selectedSpell.desc">{{ para }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="selectedSpell.higher_level?.length">
+      <ion-card-header><ion-card-subtitle>At Higher Levels</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <p *ngFor="let para of selectedSpell.higher_level">{{ para }}</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

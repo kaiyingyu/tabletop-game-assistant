@@ -1,0 +1,29 @@
+.difficulty-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.diff-dots {
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+}
+
+.diff-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.diff-reason {
+  font-size: 0.65rem;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.diff-1 { color: #4caf50; }
+.diff-2 { color: #0e9594; }
+.diff-3 { color: #d97706; }
+.diff-4 { color: #ea580c; }
+.diff-5 { color: #a85c4a; }

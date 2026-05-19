@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Choose Alignment</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="alignment-matrix">
+
+    <div></div>
+    <div class="col-header lawful">Lawful</div>
+    <div class="col-header neutral">Neutral</div>
+    <div class="col-header chaotic">Chaotic</div>
+
+    <div class="row-label good">Good</div>
+    <ng-container *ngFor="let a of alignments.slice(0, 3)">
+      <button class="alignment-cell"
+              [class.moral-good]="a.moral === 'good'"
+              [class.selected]="a.value === currentAlignment"
+              (click)="select(a.value)">
+        <span class="abbr">{{ a.abbr }}</span>
+        <span class="full-name">{{ a.value }}</span>
+        <span class="desc">{{ a.desc }}</span>
+      </button>
+    </ng-container>
+
+    <div class="row-label neutral">Neutral</div>
+    <ng-container *ngFor="let a of alignments.slice(3, 6)">
+      <button class="alignment-cell"
+              [class.moral-neutral]="a.moral === 'neutral'"
+              [class.selected]="a.value === currentAlignment"
+              (click)="select(a.value)">
+        <span class="abbr">{{ a.abbr }}</span>
+        <span class="full-name">{{ a.value }}</span>
+        <span class="desc">{{ a.desc }}</span>
+      </button>
+    </ng-container>
+
+    <div class="row-label evil">Evil</div>
+    <ng-container *ngFor="let a of alignments.slice(6, 9)">
+      <button class="alignment-cell"
+              [class.moral-evil]="a.moral === 'evil'"
+              [class.selected]="a.value === currentAlignment"
+              (click)="select(a.value)">
+        <span class="abbr">{{ a.abbr }}</span>
+        <span class="full-name">{{ a.value }}</span>
+        <span class="desc">{{ a.desc }}</span>
+      </button>
+    </ng-container>
+
+  </div>
+
+</ion-content>

@@ -1,0 +1,67 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Characters</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="triggerImport()" title="Import CSV">
+        <ion-icon name="download-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="list-content">
+  <input
+    id="csv-import-input"
+    type="file"
+    accept=".csv"
+    style="display:none"
+    (change)="onImportFile($event)">
+
+  <div *ngIf="characters.length === 0" class="empty-state">
+    <ion-icon name="person-add-outline" class="empty-icon"></ion-icon>
+    <p class="empty-text">No characters yet.</p>
+    <p class="empty-subtext">Tap + to create your first adventurer.</p>
+  </div>
+
+  <div class="character-list" *ngIf="characters.length > 0">
+    <div
+      *ngFor="let char of characters"
+      class="char-card"
+      (click)="openCharacter(char)">
+
+      <img src="assets/sprites/base-sprite.png" class="char-sprite" alt="">
+
+      <div class="char-info">
+        <div class="char-name">{{ char.name }}</div>
+        <div class="char-sub">
+          <ng-container *ngIf="char.characterClass">{{ char.characterClass }}</ng-container>
+          <ng-container *ngIf="char.characterClass && char.race"> · </ng-container>
+          <ng-container *ngIf="char.race">{{ displayRace(char.race) }}</ng-container>
+          <ng-container *ngIf="!char.characterClass && !char.race">No class or race chosen</ng-container>
+        </div>
+        <div class="char-meta">
+          <span class="char-level">Lv {{ char.level }}</span>
+          <span class="char-hp">{{ char.hpCurrent }}/{{ char.hpMax }} HP</span>
+        </div>
+      </div>
+
+      <div class="char-actions">
+        <ion-button fill="clear" size="small" color="primary" (click)="editCharacter(char, $event)" title="Edit">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" size="small" color="medium" (click)="exportCharacter(char, $event)" title="Export CSV">
+          <ion-icon slot="icon-only" name="share-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" size="small" color="danger" (click)="confirmDelete(char, $event)" title="Delete">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="createCharacter()" color="primary">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

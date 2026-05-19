@@ -1,0 +1,87 @@
+$label-size: 48px;
+
+.alignment-matrix {
+  display: grid;
+  grid-template-columns: $label-size repeat(3, 1fr);
+  grid-template-rows: $label-size repeat(3, auto);
+  gap: 6px;
+}
+
+%axis-label-base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-radius: 6px;
+}
+
+.col-header {
+  @extend %axis-label-base;
+
+  &.lawful  { color: var(--ion-color-tertiary);  background: rgba(14,  149, 148, 0.12); }
+  &.neutral { color: var(--ion-color-medium);    background: rgba(138, 140, 126, 0.12); }
+  &.chaotic { color: var(--ion-color-secondary); background: rgba(140, 96,  57,  0.12); }
+}
+
+.row-label {
+  @extend %axis-label-base;
+  align-self: center;
+  height: $label-size;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+
+  &.good    { color: var(--ion-color-primary); background: rgba(112, 151, 117, 0.12); }
+  &.neutral { color: var(--ion-color-medium);  background: rgba(138, 140, 126, 0.12); }
+  &.evil    { color: var(--ion-color-danger);  background: rgba(168, 92,  74,  0.12); }
+}
+
+.alignment-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+  transition: border-color 0.15s, background 0.15s;
+
+  &.moral-good    { background: rgba(112, 151, 117, 0.1); border-color: rgba(112, 151, 117, 0.25); }
+  &.moral-neutral { background: rgba(138, 140, 126, 0.1); border-color: rgba(138, 140, 126, 0.25); }
+  &.moral-evil    { background: rgba(168, 92,  74,  0.1); border-color: rgba(168, 92,  74,  0.25); }
+
+  &.selected {
+    border-color: var(--ion-color-primary) !important;
+    background: rgba(112, 151, 117, 0.28) !important;
+  }
+}
+
+.abbr {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ion-color-dark);
+  line-height: 1;
+}
+
+.full-name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ion-color-dark);
+  line-height: 1.2;
+}
+
+.desc {
+  font-size: 0.6rem;
+  color: var(--ion-color-medium);
+  font-style: italic;
+  line-height: 1.2;
+}

@@ -1,0 +1,463 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ editMode ? 'Edit Character' : character.name || 'Character Sheet' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button *ngIf="!editMode" fill="clear" (click)="openEditMode()">
+        <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-button (click)="save()" fill="clear">
+        <ion-icon name="save-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="char-header-layout">
+
+    <!-- Left: name + sprite + level -->
+    <div class="sprite-col">
+
+      <!-- Name: edit mode shows inputs, view mode shows static text -->
+      <div *ngIf="editMode" class="name-container">
+        <div class="name-row">
+          <div class="name-stacked">
+            <div class="name-input-row">
+              <ion-input
+                placeholder="First"
+                [(ngModel)]="firstName"
+                (ngModelChange)="syncName()"
+                class="name-input">
+              </ion-input>
+              <ion-button fill="clear" size="small" (click)="toggleFirstNameLock()">
+                <ion-icon slot="icon-only"
+                  [name]="firstNameLocked ? 'lock-closed' : 'lock-open-outline'"
+                  [color]="firstNameLocked ? 'primary' : 'medium'">
+                </ion-icon>
+              </ion-button>
+            </div>
+            <div class="name-input-row">
+              <ion-input
+                placeholder="Last"
+                [(ngModel)]="lastName"
+                (ngModelChange)="syncName()"
+                class="name-input">
+              </ion-input>
+              <ion-button fill="clear" size="small" (click)="toggleLastNameLock()">
+                <ion-icon slot="icon-only"
+                  [name]="lastNameLocked ? 'lock-closed' : 'lock-open-outline'"
+                  [color]="lastNameLocked ? 'primary' : 'medium'">
+                </ion-icon>
+              </ion-button>
+            </div>
+          </div>
+          <ion-button fill="clear" size="small" (click)="randomiseName()">
+            <ion-icon slot="icon-only" name="dice-outline" color="secondary"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      <div *ngIf="!editMode" class="name-view">
+        <p class="name-display">{{ character.name }}</p>
+      </div>
+
+      <div class="sprite-container">
+        <img src="assets/sprites/base-sprite.png" class="sprite-img" alt="Character sprite">
+      </div>
+
+      <!-- Level: edit mode spinner, view mode static -->
+      <div class="level-block">
+        <div *ngIf="editMode" class="level-row">
+          <span class="level-prefix">Lvl.</span>
+          <ion-button fill="outline" size="small" color="medium" (click)="adjustLevel(-1)" [disabled]="character.level <= 1">
+            <ion-icon name="remove" slot="icon-only"></ion-icon>
+          </ion-button>
+          <ion-input
+            type="number"
+            [(ngModel)]="character.level"
+            (ngModelChange)="onLevelChange()"
+            min="1"
+            max="20"
+            class="level-input">
+          </ion-input>
+          <ion-button fill="outline" size="small" color="medium" (click)="adjustLevel(1)" [disabled]="character.level >= 20">
+            <ion-icon name="add" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+        <div *ngIf="!editMode" class="level-row">
+          <span class="level-prefix">Lvl.</span>
+          <span class="level-static">{{ character.level }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: identity fields — buttons only in edit mode -->
+    <div class="form-col">
+      <ion-list lines="full">
+        <ion-item [button]="editMode" detail="false" (click)="editMode && openRaceModal()">
+          <ion-label>
+            <p class="race-field-label">Race</p>
+            <h3>{{ displayRace(character.race) || 'Not chosen' }}</h3>
+            <p *ngIf="raceHint" class="race-hint">{{ raceHint }}</p>
+          </ion-label>
+          <ion-icon *ngIf="editMode" name="chevron-forward" slot="end" color="medium"></ion-icon>
+        </ion-item>
+        <ion-item [button]="editMode" detail="false" (click)="editMode && openClassModal()">
+          <ion-label>
+            <p class="race-field-label">Class</p>
+            <h3>{{ character.characterClass || 'Not chosen' }}</h3>
+            <p *ngIf="classHint" class="race-hint">{{ classHint }}</p>
+          </ion-label>
+          <ion-icon *ngIf="editMode" name="chevron-forward" slot="end" color="medium"></ion-icon>
+        </ion-item>
+        <ion-item [button]="editMode" detail="false" (click)="editMode && openBackgroundModal()">
+          <ion-label>
+            <p class="race-field-label">Background</p>
+            <h3>{{ character.background || 'Not chosen' }}</h3>
+            <p *ngIf="backgroundHint" class="race-hint">{{ backgroundHint }}</p>
+          </ion-label>
+          <ion-icon *ngIf="editMode" name="chevron-forward" slot="end" color="medium"></ion-icon>
+        </ion-item>
+        <ion-item [button]="editMode" detail="false" (click)="editMode && openAlignmentModal()">
+          <ion-label>
+            <p class="race-field-label">Alignment</p>
+            <h3>{{ character.alignment || 'Not chosen' }}</h3>
+          </ion-label>
+          <ion-icon *ngIf="editMode" name="chevron-forward" slot="end" color="medium"></ion-icon>
+        </ion-item>
+      </ion-list>
+    </div>
+
+  </div>
+
+  <!-- HP + Combat compact row -->
+  <div class="compact-stats-row">
+
+    <!-- HP card: always interactive -->
+    <ion-card class="compact-card">
+      <ion-card-content>
+        <div class="card-title-row">
+          <ion-card-subtitle>Hit Points</ion-card-subtitle>
+          <ion-button fill="clear" class="info-btn" (click)="showInfo($event, 'hitPoints')">
+            <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="hp-compact-tracker">
+          <ion-button color="danger" fill="solid" size="small" (click)="adjustHP(-1)">
+            <ion-icon name="remove" slot="icon-only"></ion-icon>
+          </ion-button>
+          <div class="hp-compact-display">
+            <span class="hp-current">{{ character.hpCurrent }}</span>
+            <span class="hp-sep">/</span>
+            <span class="hp-max">{{ character.hpMax }}</span>
+          </div>
+          <ion-button color="success" fill="solid" size="small" (click)="adjustHP(1)">
+            <ion-icon name="add" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Combat card: inputs in edit, static in view -->
+    <ion-card class="compact-card">
+      <ion-card-content>
+        <div class="card-title-row">
+          <ion-card-subtitle>Combat</ion-card-subtitle>
+          <ion-button fill="clear" class="info-btn" (click)="showInfo($event, 'combat')">
+            <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="combat-row">
+          <div class="combat-stat">
+            <ion-input *ngIf="editMode" type="number" [(ngModel)]="character.ac" class="stat-input"></ion-input>
+            <div *ngIf="!editMode" class="stat-value">{{ character.ac }}</div>
+            <div class="stat-label">AC</div>
+            <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'ac')">
+              <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+            </ion-button>
+          </div>
+          <div class="combat-stat">
+            <ion-input *ngIf="editMode" type="number" [(ngModel)]="character.speed" class="stat-input"></ion-input>
+            <div *ngIf="!editMode" class="stat-value">{{ character.speed }}</div>
+            <div class="stat-label">Spd</div>
+            <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'speed')">
+              <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+            </ion-button>
+          </div>
+          <div class="combat-stat">
+            <div class="stat-value">+{{ profBonus() }}</div>
+            <div class="stat-label">Prof.</div>
+            <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'prof')">
+              <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+
+  <!-- Ability Scores -->
+  <ion-card>
+    <ion-card-header>
+      <div class="ability-header-row">
+        <div class="card-title-row">
+          <ion-card-subtitle>Ability Scores</ion-card-subtitle>
+          <ion-button fill="clear" class="info-btn" (click)="showInfo($event, 'abilityScores')">
+            <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+          </ion-button>
+        </div>
+        <div *ngIf="editMode" class="suggested-toggle">
+          <span class="toggle-label">Suggested</span>
+          <ion-toggle
+            size="small"
+            [(ngModel)]="suggestedDefaults"
+            (ionChange)="onSuggestedDefaultsChange()"
+            [disabled]="!canSuggestDefaults">
+          </ion-toggle>
+        </div>
+      </div>
+      <p class="suggest-hint" *ngIf="editMode && !canSuggestDefaults">
+        Choose a race and class above first
+      </p>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="abilities-grid">
+        <div *ngFor="let key of abilityKeys" class="ability-box">
+          <div class="ability-name-row">
+            <div class="ability-name">{{ key.toUpperCase() }}</div>
+            <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, key)">
+              <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+            </ion-button>
+          </div>
+          <div class="ability-mod">{{ modifier(character.abilities[key]) }}</div>
+          <ion-input
+            *ngIf="editMode"
+            type="number"
+            [(ngModel)]="character.abilities[key]"
+            (ngModelChange)="onAbilityChange(key)"
+            class="ability-input"
+            min="1"
+            max="30">
+          </ion-input>
+          <div *ngIf="!editMode" class="ability-score-static">{{ character.abilities[key] }}</div>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Attacks & Spellcasting -->
+  <ion-card>
+    <ion-card-header>
+      <div class="ability-header-row">
+        <div class="card-title-row">
+          <ion-card-subtitle>Attacks &amp; Spellcasting</ion-card-subtitle>
+          <ion-button fill="clear" class="info-btn" (click)="showInfo($event, 'attacks')">
+            <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+          </ion-button>
+        </div>
+        <div *ngIf="editMode" class="suggested-toggle">
+          <span class="toggle-label">Suggested</span>
+          <ion-toggle
+            size="small"
+            [(ngModel)]="suggestedAttackDefaults"
+            (ionChange)="onAttackDefaultsChange()"
+            [disabled]="!canSuggestAttacks">
+          </ion-toggle>
+        </div>
+      </div>
+      <p class="suggest-hint" *ngIf="editMode && !canSuggestAttacks">Choose a class above first</p>
+    </ion-card-header>
+    <ion-card-content>
+
+      <!-- Attacks table -->
+      <div class="attacks-table" *ngIf="character.attacks.length">
+        <div class="attacks-header"
+             [style.grid-template-columns]="editMode ? '1fr 52px 1fr 32px' : '1fr 52px 1fr'">
+          <span class="atk-col-header">Name
+            <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'atkName')">
+              <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+            </ion-button>
+          </span>
+          <span class="atk-col-header">Atk
+            <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'atkBonus')">
+              <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+            </ion-button>
+          </span>
+          <span class="atk-col-header">Damage / Type
+            <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'atkDamage')">
+              <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+            </ion-button>
+          </span>
+          <span *ngIf="editMode"></span>
+        </div>
+        <div *ngFor="let atk of character.attacks; let i = index" class="attack-row"
+             [style.grid-template-columns]="editMode ? '1fr 52px 1fr 32px' : '1fr 52px 1fr'">
+          <span class="atk-name">{{ atk.name }}</span>
+          <span class="atk-bonus">{{ atk.atkBonus }}</span>
+          <span class="atk-damage">{{ atk.damage }}</span>
+          <ion-button *ngIf="editMode" fill="clear" size="small" color="medium" (click)="removeAttack(i)">
+            <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Add attack — edit mode only -->
+      <ng-container *ngIf="editMode">
+        <div *ngIf="showAddAttack" class="attack-add-form">
+          <ion-input placeholder="Name" [(ngModel)]="newAttack.name" class="atk-add-name"></ion-input>
+          <ion-input placeholder="+0"   [(ngModel)]="newAttack.atkBonus" class="atk-add-bonus"></ion-input>
+          <ion-input placeholder="1d8+3 slashing" [(ngModel)]="newAttack.damage" class="atk-add-damage"></ion-input>
+          <div class="attack-add-actions">
+            <ion-button size="small" (click)="addAttack()" [disabled]="!newAttack.name.trim()">Add</ion-button>
+            <ion-button size="small" fill="outline" color="medium" (click)="showAddAttack = false">Cancel</ion-button>
+          </div>
+        </div>
+        <ion-button *ngIf="!showAddAttack" fill="clear" size="small" (click)="showAddAttack = true">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Add attack
+        </ion-button>
+      </ng-container>
+
+      <!-- Spellcasting info — always shown if caster -->
+      <ng-container *ngIf="spellcastingInfo as sc">
+        <div class="spell-divider"></div>
+
+        <div class="spell-header-row">
+          <div class="spell-stat">
+            <div class="spell-label-row">
+              <span class="spell-stat-label">Ability</span>
+              <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'spellAbility')">
+                <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+              </ion-button>
+            </div>
+            <span class="spell-stat-value">{{ sc.abilityAbbr }}</span>
+          </div>
+          <div class="spell-stat">
+            <div class="spell-label-row">
+              <span class="spell-stat-label">Save DC</span>
+              <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'spellSaveDC')">
+                <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+              </ion-button>
+            </div>
+            <span class="spell-stat-value">{{ sc.saveDC }}</span>
+          </div>
+          <div class="spell-stat">
+            <div class="spell-label-row">
+              <span class="spell-stat-label">Atk Bonus</span>
+              <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'spellAtkBonus')">
+                <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+              </ion-button>
+            </div>
+            <span class="spell-stat-value">{{ sc.attackBonus }}</span>
+          </div>
+          <div class="spell-stat">
+            <div class="spell-label-row">
+              <span class="spell-stat-label">Cantrips</span>
+              <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'cantrips')">
+                <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+              </ion-button>
+            </div>
+            <span class="spell-stat-value">{{ sc.cantripsKnown }}</span>
+          </div>
+        </div>
+
+        <div class="spell-label-row">
+          <p class="spell-slots-label">{{ sc.isPactMagic ? 'Pact Magic Slots' : 'Spell Slots' }}</p>
+          <ion-button fill="clear" class="info-btn-xs" (click)="showInfo($event, 'spellSlots')">
+            <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="spell-slots-grid">
+          <ng-container *ngFor="let count of sc.slots; let lvl = index">
+            <div *ngIf="count > 0" class="spell-slot-cell">
+              <span class="slot-level">{{ lvl + 1 | ordinal }}</span>
+              <span class="slot-count">{{ count }}</span>
+            </div>
+          </ng-container>
+        </div>
+        <p *ngIf="sc.isPactMagic" class="spell-pact-note">
+          All slots are {{ sc.pactSlotLevel | ordinal }}-level (Pact Magic — recover on short rest)
+        </p>
+      </ng-container>
+
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Equipment -->
+  <ion-card>
+    <ion-card-header>
+      <div class="ability-header-row">
+        <div class="card-title-row">
+          <ion-card-subtitle>Equipment</ion-card-subtitle>
+          <ion-button fill="clear" class="info-btn" (click)="showInfo($event, 'equipment')">
+            <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+          </ion-button>
+        </div>
+        <div *ngIf="editMode" class="suggested-toggle">
+          <span class="toggle-label">Suggested</span>
+          <ion-toggle
+            size="small"
+            [(ngModel)]="suggestedEquipment"
+            (ionChange)="onEquipmentDefaultsChange()"
+            [disabled]="!canSuggestEquipment">
+          </ion-toggle>
+        </div>
+      </div>
+      <p class="suggest-hint" *ngIf="editMode && !canSuggestEquipment">
+        Choose a class above first
+      </p>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="equipment-list" *ngIf="character.equipment.length">
+        <div *ngFor="let item of character.equipment; let i = index" class="equipment-item">
+          <span class="equipment-name">{{ item }}</span>
+          <ion-button fill="clear" class="info-btn-xs" (click)="showEquipmentInfo($event, item)">
+            <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+          </ion-button>
+          <ion-button *ngIf="editMode" fill="clear" size="small" color="medium" (click)="removeEquipmentItem(i)">
+            <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      <div *ngIf="editMode" class="equipment-add-row">
+        <ion-input
+          placeholder="Add item…"
+          [(ngModel)]="newEquipmentItem"
+          (keyup.enter)="addEquipmentItem()"
+          class="equipment-add-input">
+        </ion-input>
+        <ion-button fill="clear" size="small" (click)="addEquipmentItem()" [disabled]="!newEquipmentItem.trim()">
+          <ion-icon slot="icon-only" name="add-circle-outline" color="primary"></ion-icon>
+        </ion-button>
+      </div>
+      <p *ngIf="!editMode && !character.equipment.length" class="empty-section-hint">No equipment</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Notes — always editable -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Notes</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-textarea
+        placeholder="Campaign notes, traits, equipment..."
+        [(ngModel)]="character.notes"
+        [rows]="5"
+        fill="outline">
+      </ion-textarea>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="ion-padding">
+    <ion-button expand="block" (click)="save()">
+      <ion-icon name="save-outline" slot="start"></ion-icon>
+      Save Character
+    </ion-button>
+  </div>
+</ion-content>

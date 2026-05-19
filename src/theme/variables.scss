@@ -1,0 +1,100 @@
+:root {
+  /* Primary — Sage Green (#709775) */
+  --ion-color-primary: #709775;
+  --ion-color-primary-rgb: 112, 151, 117;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #638567;
+  --ion-color-primary-tint: #7ea183;
+
+  /* Secondary — Warm Brown (#8c6039) */
+  --ion-color-secondary: #8c6039;
+  --ion-color-secondary-rgb: 140, 96, 57;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #7a5532;
+  --ion-color-secondary-tint: #98704d;
+
+  /* Tertiary — Forest Teal (#0e9594) */
+  --ion-color-tertiary: #0e9594;
+  --ion-color-tertiary-rgb: 14, 149, 148;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #0c8382;
+  --ion-color-tertiary-tint: #26a09f;
+
+  /* Success — Muted Sage Green */
+  --ion-color-success: #527a56;
+  --ion-color-success-rgb: 82, 122, 86;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #476b4a;
+  --ion-color-success-tint: #638668;
+
+  /* Warning — Amber */
+  --ion-color-warning: #c98a1a;
+  --ion-color-warning-rgb: 201, 138, 26;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #b17a17;
+  --ion-color-warning-tint: #d39631;
+
+  /* Danger — Dusty Terracotta */
+  --ion-color-danger: #a85c4a;
+  --ion-color-danger-rgb: 168, 92, 74;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #934f3f;
+  --ion-color-danger-tint: #b56c5c;
+
+  /* Dark — Deep Bark Brown */
+  --ion-color-dark: #2d2318;
+  --ion-color-dark-rgb: 45, 35, 24;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #271f15;
+  --ion-color-dark-tint: #42392f;
+
+  /* Medium — Sage Grey (#a0a496) */
+  --ion-color-medium: #8a8c7e;
+  --ion-color-medium-rgb: 138, 140, 126;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #797b6e;
+  --ion-color-medium-tint: #96988b;
+
+  /* Light — Warm Parchment (blend of #f5dfbb + #ccab98) */
+  --ion-color-light: #f0e6d2;
+  --ion-color-light-rgb: 240, 230, 210;
+  --ion-color-light-contrast: #2d2318;
+  --ion-color-light-contrast-rgb: 45, 35, 24;
+  --ion-color-light-shade: #d4cab8;
+  --ion-color-light-tint: #f2e9d7;
+
+  /* ── App-level surfaces ───────────────────────────────── */
+
+  /* Page background: warm parchment cream */
+  --ion-background-color: #faf5ec;
+  --ion-background-color-rgb: 250, 245, 236;
+
+  /* Body text: deep warm brown */
+  --ion-text-color: #2d2318;
+  --ion-text-color-rgb: 45, 35, 24;
+
+  /* Card & list-item surfaces: clean white to pop off parchment */
+  --ion-card-background: #ffffff;
+  --ion-item-background: #ffffff;
+
+  /* Borders: warm tan */
+  --ion-border-color: #d6c9b4;
+
+  /* Tab bar */
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-border-color: #d6c9b4;
+  --ion-tab-bar-color: #8a8c7e;
+  --ion-tab-bar-color-selected: #709775;
+
+  /* Secondary toolbars (no color= attr): white background, dark text */
+  --ion-toolbar-background: #ffffff;
+  --ion-toolbar-color: #2d2318;
+}

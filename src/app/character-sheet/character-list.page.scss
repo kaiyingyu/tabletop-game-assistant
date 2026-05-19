@@ -1,0 +1,108 @@
+.list-content {
+  --background: var(--ion-background-color);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 32px;
+  text-align: center;
+  color: var(--ion-color-medium);
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 16px;
+  color: var(--ion-color-light-shade);
+}
+
+.empty-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.empty-subtext {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.character-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 80px; // bottom padding clears FAB
+}
+
+.char-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px 6px 10px 12px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: opacity 0.1s;
+
+  &:active {
+    opacity: 0.8;
+  }
+}
+
+.char-sprite {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: var(--ion-color-light);
+  object-fit: contain;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.char-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.char-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ion-text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.char-sub {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  margin: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.char-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+.char-level {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+.char-hp {
+  color: var(--ion-color-medium);
+}
+
+.char-actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
