@@ -37,6 +37,10 @@ export class DndApiService {
     return this.http.get(`${BASE_URL}/spells/${index}`);
   }
 
+  getClassSpells(classIndex: string): Observable<any> {
+    return this.http.get(`${BASE_URL}/classes/${classIndex}/spells`);
+  }
+
   getBackgrounds(): Observable<any> {
     return of({ count: PHB_BACKGROUNDS.length, results: PHB_BACKGROUNDS });
   }

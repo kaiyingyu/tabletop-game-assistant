@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { DndApiService } from '../services/dnd-api.service';
 
 @Component({
@@ -15,8 +16,28 @@ export class SpellLookupPage {
   loading = false;
   searched = false;
   levels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  returnTo: string | null = null;
 
-  constructor(private dndApi: DndApiService) {}
+  constructor(private dndApi: DndApiService, private router: Router) {}
+
+  ionViewWillEnter() {
+    this.returnTo = null;
+    const state = history.state as { spellName?: string; returnTo?: string };
+    if (!state?.spellName) return;
+    history.replaceState({}, document.title);
+    this.returnTo = state.returnTo ?? null;
+    const index = state.spellName.toLowerCase().replace(/['']/g, '').replace(/\s+/g, '-');
+    this.searchTerm = '';
+    this.selectedLevel = null;
+    this.spells = [];
+    this.searched = false;
+    this.selectedSpell = null;
+    this.loading = true;
+    this.dndApi.getSpell(index).subscribe({
+      next: (data) => { this.selectedSpell = data; this.loading = false; },
+      error: () => { this.loading = false; },
+    });
+  }
 
   onSearchInput() {
     this.search();
@@ -54,7 +75,14 @@ export class SpellLookupPage {
   }
 
   back() {
-    this.selectedSpell = null;
+    if (this.returnTo) {
+      const dest = this.returnTo;
+      this.returnTo = null;
+      this.selectedSpell = null;
+      this.router.navigate([dest]);
+    } else {
+      this.selectedSpell = null;
+    }
   }
 
   levelLabel(level: number): string {

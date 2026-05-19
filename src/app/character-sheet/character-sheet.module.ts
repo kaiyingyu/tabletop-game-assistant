@@ -10,9 +10,11 @@ import { OptionSelectModalComponent } from './option-select-modal.component';
 import { AlignmentModalComponent } from './alignment-modal.component';
 import { OrdinalPipe } from '../pipes/ordinal.pipe';
 import { InfoPopoverComponent } from './info-popover.component';
+import { CantripSelectModalComponent } from './cantrip-select-modal.component';
+import { SpellSelectModalComponent } from './spell-select-modal.component';
 
 @NgModule({
   imports: [CommonModule, FormsModule, IonicModule, CharacterSheetPageRoutingModule],
-  declarations: [CharacterListPage, CharacterSheetPage, RaceSelectModalComponent, OptionSelectModalComponent, AlignmentModalComponent, OrdinalPipe, InfoPopoverComponent],
+  declarations: [CharacterListPage, CharacterSheetPage, RaceSelectModalComponent, OptionSelectModalComponent, AlignmentModalComponent, OrdinalPipe, InfoPopoverComponent, CantripSelectModalComponent, SpellSelectModalComponent],
 })
 export class CharacterSheetPageModule {}

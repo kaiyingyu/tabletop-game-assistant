@@ -6,7 +6,8 @@
       "Bash(node_modules\\\\.bin\\\\ng.cmd serve *)",
       "PowerShell($file = \"C:\\\\Users\\\\xkaiy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-xkaiy-Documents-Projects-tabletop-game-assistant\\\\08d0727c-dacd-4069-91b8-7bdf0adc4821\\\\tasks\\\\b72xdpknr.output\"; $lines = Get-Content $file; $total = $lines.Count; Write-Output \"Total lines: $total\"; $lines | Select-Object -Last 30)",
       "PowerShell($file = \"C:\\\\Users\\\\xkaiy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-xkaiy-Documents-Projects-tabletop-game-assistant\\\\08d0727c-dacd-4069-91b8-7bdf0adc4821\\\\tasks\\\\b72xdpknr.output\"; Get-Content $file | Select-String -Pattern \"Compiled|Build at:|character-sheet_module|Error:\" | Select-Object -Last 20 | ForEach-Object { $_.Line })",
-      "PowerShell($file = \"C:\\\\Users\\\\xkaiy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-xkaiy-Documents-Projects-tabletop-game-assistant\\\\08d0727c-dacd-4069-91b8-7bdf0adc4821\\\\tasks\\\\b72xdpknr.output\"; $lines = Get-Content $file; $total = $lines.Count; Write-Output \"Total lines: $total\"; $lines | Select-Object -Last 20)"
+      "PowerShell($file = \"C:\\\\Users\\\\xkaiy\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-xkaiy-Documents-Projects-tabletop-game-assistant\\\\08d0727c-dacd-4069-91b8-7bdf0adc4821\\\\tasks\\\\b72xdpknr.output\"; $lines = Get-Content $file; $total = $lines.Count; Write-Output \"Total lines: $total\"; $lines | Select-Object -Last 20)",
+      "Bash(node_modules\\\\.bin\\\\ng.cmd build *)"
     ]
   }
 }

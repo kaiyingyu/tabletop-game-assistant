@@ -362,7 +362,82 @@
                 <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
               </ion-button>
             </div>
-            <span class="spell-stat-value">{{ sc.cantripsKnown }}</span>
+            <span class="spell-stat-value">{{ character.cantrips.length }}/{{ sc.cantripsKnown }}</span>
+          </div>
+        </div>
+
+        <!-- Cantrip list -->
+        <div class="cantrip-section">
+          <div class="cantrip-section-header">
+            <p class="spell-slots-label cantrip-label">Your Cantrips</p>
+            <ng-container *ngIf="editMode">
+              <ion-button fill="clear" size="small" (click)="openCantripModal()" [disabled]="!canSuggestCantrips">
+                <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+                Add
+              </ion-button>
+              <div class="suggested-toggle">
+                <span class="toggle-label">Suggested</span>
+                <ion-toggle
+                  size="small"
+                  [(ngModel)]="suggestedCantripDefaults"
+                  (ionChange)="onCantripDefaultsChange()"
+                  [disabled]="!canSuggestCantrips">
+                </ion-toggle>
+              </div>
+            </ng-container>
+          </div>
+
+          <p *ngIf="!character.cantrips.length" class="cantrip-empty">
+            {{ editMode ? 'Tap Add to choose your cantrips' : '—' }}
+          </p>
+
+          <div *ngFor="let c of character.cantrips; let i = index" class="cantrip-row">
+            <span class="cantrip-name">{{ c }}</span>
+            <ion-button fill="clear" size="small" class="cantrip-lookup-btn" (click)="viewCantrip(c)">
+              <ion-icon name="book-outline" slot="icon-only" color="primary"></ion-icon>
+            </ion-button>
+            <ion-button *ngIf="editMode" fill="clear" size="small" color="medium" (click)="removeCantrip(i)">
+              <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+
+        <!-- Leveled spell list -->
+        <div class="cantrip-section" *ngIf="sc.spellsAllowed > 0">
+          <div class="cantrip-section-header">
+            <p class="spell-slots-label cantrip-label">
+              Spells {{ sc.spellsLabel }}
+              <span class="spell-count-badge">({{ character.spells.length }}/{{ sc.spellsAllowed }})</span>
+            </p>
+            <ng-container *ngIf="editMode">
+              <ion-button fill="clear" size="small" (click)="openSpellModal()" [disabled]="!canSuggestSpells">
+                <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+                Add
+              </ion-button>
+              <div class="suggested-toggle">
+                <span class="toggle-label">Suggested</span>
+                <ion-toggle
+                  size="small"
+                  [(ngModel)]="suggestedSpellDefaults"
+                  (ionChange)="onSpellDefaultsChange()"
+                  [disabled]="!canSuggestSpells">
+                </ion-toggle>
+              </div>
+            </ng-container>
+          </div>
+
+          <p *ngIf="!character.spells.length" class="cantrip-empty">
+            {{ editMode ? 'Tap Add to choose your spells' : '—' }}
+          </p>
+
+          <div *ngFor="let s of character.spells; let i = index" class="cantrip-row">
+            <span class="cantrip-name">{{ s }}</span>
+            <ion-button fill="clear" size="small" class="cantrip-lookup-btn" (click)="viewSpell(s)">
+              <ion-icon name="book-outline" slot="icon-only" color="primary"></ion-icon>
+            </ion-button>
+            <ion-button *ngIf="editMode" fill="clear" size="small" color="medium" (click)="removeSpell(i)">
+              <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+            </ion-button>
           </div>
         </div>
 

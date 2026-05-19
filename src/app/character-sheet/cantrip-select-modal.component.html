@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button *ngIf="spellDetail; else closeBtn" (click)="backToList()">
+        <ion-icon name="chevron-back" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ng-template #closeBtn>
+        <ion-button (click)="dismiss()">
+          <ion-icon name="close" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ng-template>
+    </ion-buttons>
+    <ion-title>{{ spellDetail ? spellDetail.name : 'Choose Cantrips' }}</ion-title>
+    <ion-buttons slot="end" *ngIf="!spellDetail">
+      <ion-button (click)="confirm()"><strong>Done</strong></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar *ngIf="!spellDetail">
+    <p class="selection-hint ion-padding-horizontal ion-no-margin">
+      {{ pending.length }} / {{ max }} selected
+      <span *ngIf="atMax()" class="at-max-note"> · max reached</span>
+    </p>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <div *ngIf="loadingSpell" class="spinner-wrap">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <!-- Cantrip list -->
+  <ion-list *ngIf="!spellDetail && !loadingSpell">
+    <ion-item
+      *ngFor="let cantrip of cantrips"
+      button
+      detail="false"
+      (click)="toggle(cantrip)"
+      [class.cantrip-disabled]="!isSelected(cantrip) && atMax()">
+      <ion-icon
+        slot="start"
+        [name]="isSelected(cantrip) ? 'checkmark-circle' : 'ellipse-outline'"
+        [color]="isSelected(cantrip) ? 'primary' : 'medium'">
+      </ion-icon>
+      <ion-label>{{ cantrip }}</ion-label>
+      <ion-button fill="clear" size="small" slot="end" (click)="viewInfo(cantrip, $event)">
+        <ion-icon slot="icon-only" name="information-circle-outline" color="medium"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <!-- Inline spell detail -->
+  <div *ngIf="spellDetail && !loadingSpell" class="ion-padding">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ spellDetail.name }}</ion-card-title>
+        <ion-card-subtitle>Cantrip · {{ spellDetail.school?.name }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <p><strong>Casting Time:</strong> {{ spellDetail.casting_time }}</p>
+        <p><strong>Range:</strong> {{ spellDetail.range }}</p>
+        <p><strong>Duration:</strong> {{ spellDetail.duration }}</p>
+        <p><strong>Components:</strong> {{ components(spellDetail) }}</p>
+        <div class="badges">
+          <ion-badge *ngIf="spellDetail.concentration" color="warning">Concentration</ion-badge>
+          <ion-badge *ngIf="spellDetail.ritual" color="secondary">Ritual</ion-badge>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    <ion-card>
+      <ion-card-header><ion-card-subtitle>Description</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <p *ngFor="let para of spellDetail.desc">{{ para }}</p>
+      </ion-card-content>
+    </ion-card>
+    <ion-card *ngIf="spellDetail.higher_level?.length">
+      <ion-card-header><ion-card-subtitle>At Higher Levels</ion-card-subtitle></ion-card-header>
+      <ion-card-content>
+        <p *ngFor="let para of spellDetail.higher_level">{{ para }}</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+</ion-content>

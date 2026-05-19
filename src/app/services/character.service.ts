@@ -67,6 +67,8 @@ export class CharacterService {
       `alignment,${q(character.alignment)}`,
       `equipment,${q(character.equipment.join('|'))}`,
       `attacks,${q(character.attacks.map(a => `${a.name}|${a.atkBonus}|${a.damage}`).join(';'))}`,
+      `cantrips,${q((character.cantrips ?? []).join('|'))}`,
+      `spells,${q((character.spells ?? []).join('|'))}`,
       `notes,${q(character.notes)}`,
     ];
     return rows.join('\n');
@@ -115,6 +117,8 @@ export class CharacterService {
               return { name: parts[0] ?? '', atkBonus: parts[1] ?? '', damage: parts[2] ?? '' };
             })
           : [],
+        cantrips: map['cantrips'] ? map['cantrips'].split('|').filter(Boolean) : [],
+        spells:   map['spells']   ? map['spells'].split('|').filter(Boolean)   : [],
         notes: map['notes'] ?? '',
       };
     } catch {

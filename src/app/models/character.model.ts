@@ -28,6 +28,8 @@ export interface Character {
   alignment: string;
   equipment: string[];
   attacks: AttackEntry[];
+  cantrips: string[];
+  spells: string[];
   notes: string;
 }
 
@@ -46,5 +48,7 @@ export const DEFAULT_CHARACTER: Character = {
   alignment: '',
   equipment: [],
   attacks: [],
+  cantrips: [],
+  spells: [],
   notes: '',
 };

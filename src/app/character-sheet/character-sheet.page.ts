@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ModalController, NavController, PopoverController, ToastController } from '@ionic/angular';
 import { Character, Abilities, AttackEntry, DEFAULT_CHARACTER } from '../models/character.model';
 import { CharacterService } from '../services/character.service';
@@ -9,12 +9,14 @@ import {
   RACE_ABILITY_BONUSES, CLASS_ABILITY_PRIORITY, STANDARD_ARRAY, AbilityKey, CLASS_HIT_DIE,
 } from '../data/character-options.data';
 import { suggestedEquipment, EQUIPMENT_INFO } from '../data/equipment-options.data';
-import { AttackEntry as AttackData, SpellcastingInfo, getSpellcastingInfo, suggestedAttacks } from '../data/attacks-options.data';
+import { AttackEntry as AttackData, SpellcastingInfo, getSpellcastingInfo, suggestedAttacks, CLASS_CANTRIPS, SUGGESTED_CANTRIPS, SUGGESTED_SPELLS } from '../data/attacks-options.data';
 import { FIRST_NAMES, LAST_NAMES, pickRandom } from '../data/names.data';
 import { RaceSelectModalComponent } from './race-select-modal.component';
 import { OptionSelectModalComponent } from './option-select-modal.component';
 import { AlignmentModalComponent } from './alignment-modal.component';
 import { InfoPopoverComponent } from './info-popover.component';
+import { CantripSelectModalComponent } from './cantrip-select-modal.component';
+import { SpellSelectModalComponent } from './spell-select-modal.component';
 
 @Component({
   selector: 'app-character-sheet',
@@ -39,6 +41,9 @@ export class CharacterSheetPage implements OnInit {
   suggestedAttackDefaults = false;
   showAddAttack = false;
   newAttack: AttackEntry = { name: '', atkBonus: '', damage: '' };
+
+  suggestedCantripDefaults = false;
+  suggestedSpellDefaults = false;
 
   firstName = '';
   lastName = '';
@@ -78,6 +83,7 @@ export class CharacterSheetPage implements OnInit {
     private navCtrl: NavController,
     private popoverCtrl: PopoverController,
     private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   async showInfo(event: Event, key: string) {
@@ -125,6 +131,8 @@ export class CharacterSheetPage implements OnInit {
       abilities: { ...saved.abilities },
       equipment: saved.equipment ?? [],
       attacks:   saved.attacks   ?? [],
+      cantrips:  saved.cantrips  ?? [],
+      spells:    saved.spells    ?? [],
     };
     if (!this.character.name || this.character.name === 'New Character') {
       this.firstName = pickRandom(FIRST_NAMES);
@@ -186,6 +194,10 @@ export class CharacterSheetPage implements OnInit {
       this.suggestedDefaults = false;
       this.suggestedEquipment = false;
       this.suggestedAttackDefaults = false;
+      this.suggestedCantripDefaults = false;
+      this.suggestedSpellDefaults = false;
+      this.character.cantrips = [];
+      this.character.spells = [];
       this.recalculateHP();
     }
   }
@@ -320,6 +332,96 @@ export class CharacterSheetPage implements OnInit {
 
   removeAttack(index: number) {
     this.character.attacks = this.character.attacks.filter((_, i) => i !== index);
+  }
+
+  // ── Cantrips ──────────────────────────────────────────────
+
+  get canSuggestCantrips(): boolean {
+    return !!(CLASS_CANTRIPS[this.character.characterClass]?.length);
+  }
+
+  async openCantripModal() {
+    const cantrips = CLASS_CANTRIPS[this.character.characterClass] ?? [];
+    const modal = await this.modalCtrl.create({
+      component: CantripSelectModalComponent,
+      componentProps: {
+        cantrips,
+        selected: this.character.cantrips,
+        max: this.spellcastingInfo?.cantripsKnown ?? cantrips.length,
+      },
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.cantrips !== undefined) {
+      this.character.cantrips = data.cantrips;
+      this.suggestedCantripDefaults = false;
+    }
+  }
+
+  removeCantrip(index: number) {
+    this.character.cantrips = this.character.cantrips.filter((_, i) => i !== index);
+    this.suggestedCantripDefaults = false;
+  }
+
+  onCantripDefaultsChange() {
+    if (this.suggestedCantripDefaults && this.canSuggestCantrips) {
+      const suggested = SUGGESTED_CANTRIPS[this.character.characterClass] ?? [];
+      const limit = this.spellcastingInfo?.cantripsKnown ?? suggested.length;
+      this.character.cantrips = suggested.slice(0, limit);
+    }
+  }
+
+  // ── Spells ────────────────────────────────────────────────
+
+  get canSuggestSpells(): boolean {
+    return !!this.spellcastingInfo?.spellsAllowed;
+  }
+
+  async openSpellModal() {
+    const sc = this.spellcastingInfo;
+    if (!sc) return;
+    const modal = await this.modalCtrl.create({
+      component: SpellSelectModalComponent,
+      componentProps: {
+        classIndex: this.character.characterClass.toLowerCase(),
+        selected: this.character.spells,
+        max: sc.spellsAllowed,
+        maxSpellLevel: sc.maxSpellLevel,
+      },
+    });
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+    if (data?.spells !== undefined) {
+      this.character.spells = data.spells;
+      this.suggestedSpellDefaults = false;
+    }
+  }
+
+  removeSpell(index: number) {
+    this.character.spells = this.character.spells.filter((_, i) => i !== index);
+    this.suggestedSpellDefaults = false;
+  }
+
+  onSpellDefaultsChange() {
+    if (this.suggestedSpellDefaults && this.canSuggestSpells) {
+      const suggested = SUGGESTED_SPELLS[this.character.characterClass] ?? [];
+      const limit = this.spellcastingInfo?.spellsAllowed ?? suggested.length;
+      this.character.spells = suggested.slice(0, limit);
+    }
+  }
+
+  viewSpell(name: string) {
+    const returnTo = this.editMode
+      ? `/tabs/character-sheet/${this.character.id}/edit`
+      : `/tabs/character-sheet/${this.character.id}`;
+    this.router.navigate(['/tabs/spell-lookup'], { state: { spellName: name, returnTo } });
+  }
+
+  viewCantrip(name: string) {
+    const returnTo = this.editMode
+      ? `/tabs/character-sheet/${this.character.id}/edit`
+      : `/tabs/character-sheet/${this.character.id}`;
+    this.router.navigate(['/tabs/spell-lookup'], { state: { spellName: name, returnTo } });
   }
 
   // ── Suggested defaults ────────────────────────────────────

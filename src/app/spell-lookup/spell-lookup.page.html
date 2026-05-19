@@ -36,7 +36,7 @@
     <ion-spinner name="crescent"></ion-spinner>
   </div>
 
-  <div *ngIf="!loading && !searched" class="empty-state ion-text-center ion-padding">
+  <div *ngIf="!loading && !searched && !selectedSpell" class="empty-state ion-text-center ion-padding">
     <ion-icon name="flash-outline" color="medium"></ion-icon>
     <p>Search by name or select a level to find spells.</p>
   </div>
