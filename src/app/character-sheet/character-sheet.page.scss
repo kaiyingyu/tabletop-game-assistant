@@ -648,9 +648,18 @@
 
 .ability-input {
   text-align: center;
-  font-size: 0.9rem;
-  --padding-start: 0;
-  --padding-end: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  --padding-start: 4px;
+  --padding-end: 4px;
+  --padding-top: 2px;
+  --padding-bottom: 2px;
+  --border-style: solid;
+  --border-width: 1px;
+  --border-color: var(--ion-color-medium);
+  --border-radius: 6px;
+  --background: #fff;
+  --highlight-color-focused: var(--ion-color-primary);
   width: 100%;
 }
 

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import { Character } from '../models/character.model';
 import { CharacterService } from '../services/character.service';
+import { PdfExportService } from '../services/pdf-export.service';
 
 @Component({
   selector: 'app-character-list',
@@ -18,6 +19,7 @@ export class CharacterListPage {
     private router: Router,
     private alertCtrl: AlertController,
     private toastCtrl: ToastController,
+    private pdfExport: PdfExportService,
   ) {}
 
   ionViewWillEnter() {
@@ -58,16 +60,28 @@ export class CharacterListPage {
     await alert.present();
   }
 
-  exportCharacter(character: Character, event: Event) {
+  async exportCharacter(character: Character, event: Event) {
     event.stopPropagation();
-    const csv = this.characterService.exportCsv(character);
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${character.name.replace(/\s+/g, '_')}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const loading = await this.toastCtrl.create({
+      message: 'Generating PDF…',
+      position: 'bottom',
+      duration: 0,
+    });
+    await loading.present();
+    try {
+      await this.pdfExport.exportCharacterSheet(character);
+    } catch (err: any) {
+      await loading.dismiss();
+      const errToast = await this.toastCtrl.create({
+        message: err?.message ?? 'Failed to export PDF',
+        duration: 4000,
+        color: 'danger',
+        position: 'bottom',
+      });
+      await errToast.present();
+      return;
+    }
+    await loading.dismiss();
   }
 
   triggerImport() {

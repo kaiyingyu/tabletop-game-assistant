@@ -469,7 +469,14 @@ export class CharacterSheetPage implements OnInit {
   }
 
   onAbilityChange(key: AbilityKey) {
+    // ion-input type="number" emits strings via ngModel — coerce immediately
+    const raw = Number(this.character.abilities[key]);
+    this.character.abilities[key] = Math.max(1, Math.min(30, isNaN(raw) ? 10 : raw));
+    // Manual edit supersedes the suggested toggle
+    this.suggestedDefaults = false;
     if (key === 'con') this.recalculateHP();
+    // Keep attack bonuses current if they are set to suggested
+    if (this.suggestedAttackDefaults) this.onAttackDefaultsChange();
   }
 
   get levelHint(): string {

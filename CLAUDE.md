@@ -43,6 +43,8 @@ src/app/
     race-select-modal.*        Two-step race → subrace modal with difficulty ratings
     option-select-modal.*      Reusable class/background modal with difficulty ratings (classes only)
     alignment-modal.*          3×3 alignment matrix with labeled axes
+    cantrip-select-modal.*     Multi-select cantrip picker with inline spell detail view
+    spell-select-modal.*       Multi-select leveled spell picker; fetches class spells from API
     info-popover.*             Lightweight popover for contextual help tooltips
   identity-lookup/             Races, Classes & Backgrounds lookup (tab: "Identities")
   spell-lookup/                Spell search by name and level (tab: "Spells")
@@ -59,7 +61,7 @@ src/app/
     backgrounds.data.ts        All 13 PHB backgrounds hardcoded (API only returns Acolyte)
     names.data.ts              FIRST_NAMES, LAST_NAMES arrays + pickRandom() helper
     equipment-options.data.ts  CLASS_STARTING_EQUIPMENT, LEVEL_EQUIPMENT_TIERS, EQUIPMENT_INFO, suggestedEquipment()
-    attacks-options.data.ts    suggestedAttacks(), getSpellcastingInfo(), full spell slot tables
+    attacks-options.data.ts    suggestedAttacks(), getSpellcastingInfo(), cantrip/spell data, full slot tables
     difficulty-options.data.ts CLASS_DIFFICULTY, RACE_DIFFICULTY — 1–5 beginner ratings with reasons
 ```
 
@@ -104,6 +106,28 @@ src/app/
 - `getSpellcastingInfo(cls, level, abilities, profBonus)` — returns `SpellcastingInfo | null`
 - Full PHB spell slot tables: `FULL_CASTER_SLOTS`, `HALF_CASTER_SLOTS`, `WARLOCK_PACT`
 - Cantrip damage scaling, Monk Martial Arts die, Rogue Sneak Attack dice all scale by level
+- `CLASS_CANTRIPS` — all PHB cantrips per spellcasting class
+- `SUGGESTED_CANTRIPS` — DM-curated top cantrip picks per class (ordered by priority)
+- `SUGGESTED_SPELLS` — DM-curated top leveled spell picks per class (ordered by priority)
+
+**`SpellcastingInfo` interface:**
+```typescript
+interface SpellcastingInfo {
+  abilityFull: string;
+  abilityAbbr: string;
+  saveDC: number;
+  attackBonus: string;
+  cantripsKnown: number;
+  spellsAllowed: number;   // Known or Prepared count based on class/level/abilities
+  spellsLabel: string;     // 'Known' (Bard/Sorcerer/Warlock/Ranger) or 'Prepared' (Cleric/Druid/Wizard/Paladin)
+  maxSpellLevel: number;   // highest slot level the character currently has
+  slots: number[];         // indices 0-8 = spell levels 1-9
+  isPactMagic: boolean;
+  pactSlotLevel: number;
+}
+```
+
+`spellsAllowed` uses the PHB tables for known casters (Bard, Sorcerer, Warlock, Ranger) and `ability mod + level` for prepared casters (Cleric, Druid, Wizard, Paladin — with CHA + half level for Paladin).
 
 ### `difficulty-options.data.ts`
 
@@ -126,6 +150,8 @@ interface Character {
   background, alignment,
   equipment: string[],
   attacks: AttackEntry[],
+  cantrips: string[],   // selected cantrip names (e.g. 'Fire Bolt')
+  spells: string[],     // selected leveled spell names (e.g. 'Magic Missile')
   notes,
 }
 ```
@@ -150,7 +176,7 @@ Stores `Character[]` under localStorage key `dnd_characters` (JSON array). On fi
 | `getModifier(score)` | `Math.floor((score - 10) / 2)` |
 | `getProficiencyBonus(level)` | `Math.floor((level - 1) / 4) + 2` |
 
-**CSV format** — one `field,value` row per field; equipment pipe-separated (`Longsword|Shield`); attacks semicolon-separated with pipe-separated fields within each attack (`Longsword|+5|1d8+3 slashing;Handaxe|+5|1d6+3 slashing`).
+**CSV format** — one `field,value` row per field; equipment pipe-separated (`Longsword|Shield`); attacks semicolon-separated with pipe-separated fields within each attack (`Longsword|+5|1d8+3 slashing;Handaxe|+5|1d6+3 slashing`); cantrips pipe-separated (`Fire Bolt|Mage Hand`); spells pipe-separated (`Magic Missile|Shield`).
 
 ---
 
@@ -182,6 +208,7 @@ this.editMode = this.route.snapshot.routeConfig?.path?.endsWith('/edit') ?? fals
 - **HP tracker** — fully interactive (`[−] current/max [+]`)
 - **Notes** — editable textarea
 - Everything else read-only: name as static text, identity items non-tappable (no chevron), level as `Lvl. N`, AC/Speed as static values, ability scores as static modifier + score, attacks/equipment as display-only lists (no add/delete controls, no Suggested toggles)
+- Cantrips and spells show in read-only lists with book icon to view spell detail
 
 ### Edit mode (`editMode = true`)
 - Header title = "Edit Character"; back button → view mode for the same character
@@ -208,18 +235,42 @@ HP and Combat are **side-by-side compact cards** in a `.compact-stats-row` flex 
 - `.stat-value` uses `min-height: 44px; display: flex; align-items: center` to match ion-input height
 
 ### Suggested Defaults Toggles (edit mode only)
-Three independent toggles, all disabled until prerequisites are met:
+Five independent toggles, all disabled until prerequisites are met:
 
 | Toggle | Requires | Resets when |
 |---|---|---|
 | Ability Scores | Race + Class | Race or class changes |
 | Attacks | Class | Class changes |
 | Equipment | Class | Class changes |
+| Cantrips | Class (must be a cantrip caster) | Class changes |
+| Spells | Class (must have spell slots) | Class changes |
 
 ### Attacks & Spellcasting Card
 - Attacks table grid uses `[style.grid-template-columns]` bound to `editMode` — 4 columns in edit (with delete button), 3 in view
 - Spellcasting block always shown if class is a caster (computed live, no toggle)
-- Add/delete controls and Suggested toggle hidden in view mode
+- Add/delete controls and Suggested toggles hidden in view mode
+
+**Spellcasting section order (inside the `*ngIf="spellcastingInfo as sc"` block):**
+1. `spell-header-row` — 4-column grid: Ability | Save DC | Atk Bonus | Cantrips (shows `X/Y` selected/max)
+2. **Cantrip list** — "Your Cantrips" label + Add button + Suggested toggle (edit) / book-icon list
+3. **Leveled spell list** — "Spells Known/Prepared (X/Y)" label + Add button + Suggested toggle (edit) / book-icon list; hidden when `sc.spellsAllowed === 0`
+4. **Spell Slots** — label + grid of slot chips
+
+**Cantrip & Spell rows** both use the `.cantrip-row` / `.cantrip-name` / `.cantrip-lookup-btn` CSS classes. Book icon (`book-outline`) navigates to Spell Lookup with `{ spellName, returnTo }` state.
+
+### Cantrip Select Modal (`cantrip-select-modal.*`)
+- Multi-select — stays open; toggle `○`/`✓` icons per cantrip; **Done** confirms, **✕** discards
+- Sub-toolbar shows `X / Y selected` with `· max reached` in red when full
+- Already-at-max: unselected cantrips fade to 38% opacity and are pointer-events: none
+- **ⓘ info button** per row fetches full spell detail inline via `DndApiService.getSpell()`; `‹` back button returns to cantrip list
+- Changing class clears all selected cantrips and resets the toggle
+
+### Spell Select Modal (`spell-select-modal.*`)
+- Same multi-select pattern as cantrip modal
+- On open, fetches `/api/classes/{classIndex}/spells` to get class spell indices, then fires parallel `getSpells({ level })` requests for each level 1–maxSpellLevel via `forkJoin`; intersects to build a level-annotated list
+- Level filter chips (1st, 2nd, 3rd…) appear once loaded; tap to filter, tap again to clear
+- Each row shows spell name + level label + ⓘ info button
+- ⓘ button fetches and shows full spell detail inline; `‹` back to list
 
 ### Equipment Card
 - List of string items with info ℹ button per row (always), delete ✕ button only in edit mode
@@ -248,6 +299,18 @@ Pending auto-select handled via `pendingSegment`/`pendingIndex` resolved in ngOn
 
 ---
 
+## Navigation: Character Sheet → Spell Lookup → Back
+
+Tapping the book icon (`book-outline`) on a cantrip or spell row calls `viewCantrip(name)` / `viewSpell(name)`, which navigates to `/tabs/spell-lookup` with state:
+```typescript
+{ spellName: 'Fire Bolt', returnTo: '/tabs/character-sheet/:id[/edit]' }
+```
+`SpellLookupPage.ionViewWillEnter` reads this state, fetches the spell directly (skipping the search UI), and stores `returnTo`. When the user taps `‹`, `back()` navigates to `returnTo` instead of clearing the spell — returning them to the character sheet.
+
+`returnTo` is reset to `null` at the start of every `ionViewWillEnter` call so normal Spell Lookup usage is unaffected.
+
+---
+
 ## Identity Lookup Page
 
 - Three-segment view: Races | Classes | Backgrounds
@@ -263,6 +326,8 @@ Pending auto-select handled via `pendingSegment`/`pendingIndex` resolved in ngOn
 - Searchbar (400ms debounce) + level filter chips (0–9, toggle)
 - Only fires API call when at least one filter is active (prevents fetching 400+ spells)
 - Spell detail: casting time, range, duration, components, concentration/ritual badges, description, at-higher-levels
+- `ionViewWillEnter` accepts `{ spellName, returnTo }` state — auto-loads spell by index, stores `returnTo` for `back()`
+- Empty state (`flash-outline` + hint text) only shows when `!loading && !searched && !selectedSpell` — prevents it appearing when navigating directly to a spell
 
 ---
 
@@ -274,6 +339,7 @@ See **CharacterService** section above for full API. Storage key: `dnd_character
 ### `DndApiService`
 - Races, classes, spells → `https://www.dnd5eapi.co/api`
 - `getBackgrounds()` / `getBackground(index)` → returns `of(PHB_BACKGROUNDS)` (local data, not HTTP)
+- `getClassSpells(classIndex)` → `GET /api/classes/{classIndex}/spells`; returns `{ count, results: [{ index, name, url }] }` — **no level in results**; use parallel `getSpells({ level })` calls to get level data
 
 ---
 
@@ -310,3 +376,8 @@ See **CharacterService** section above for full API. Storage key: `dnd_character
 - **View/edit mode detection** — `this.route.snapshot.routeConfig?.path?.endsWith('/edit')` is the canonical way to determine edit mode. Do NOT use query params — Ionic may not re-run ngOnInit when only query params change within the same component.
 - **CSV storage limitation** — browsers cannot write to `src/assets` at runtime (static web server directory). Characters are stored in localStorage; CSV is available as downloadable/importable files via `Blob` + anchor click and `FileReader`.
 - **`[button]="editMode"` on ion-item** — removes pointer cursor and ripple when false; pair with `(click)="editMode && openModal()"` to prevent clicks in view mode.
+- **Spell name → API index** — use `name.toLowerCase().replace(/['']/g, '').replace(/\s+/g, '-')` to handle apostrophes (e.g. `"Hunter's Mark"` → `"hunters-mark"`). A plain `.replace(/\s+/g, '-')` keeps the apostrophe and the API returns 404.
+- **`getClassSpells` has no level data** — the `/api/classes/{index}/spells` endpoint only returns `{ index, name, url }`. To get spell levels, fire parallel `getSpells({ level: N })` requests via `forkJoin` for levels 1–maxSpellLevel and intersect by index. This is what `SpellSelectModalComponent` does.
+- **`forkJoin` imports** — `import { forkJoin } from 'rxjs'` (not from `rxjs/operators`).
+- **Cantrip/spell modals share row styles** — both use `.cantrip-row`, `.cantrip-name`, `.cantrip-lookup-btn` from `character-sheet.page.scss`. Don't extract to a separate file; these are intentionally shared.
+- **SpellLookupPage `returnTo` must be reset** — `ionViewWillEnter` sets `this.returnTo = null` unconditionally before reading state, so leftover state from a previous character-sheet navigation doesn't accidentally redirect normal spell searches.
